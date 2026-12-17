@@ -1,0 +1,33 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Colour scheme and background chosen by the reader, remembered in this browser. Set early to avoid a flash.
+  (function () {
+    var p = null;
+    try { p = new URLSearchParams(location.search).get("palette"); } catch (e) {}
+    if (p !== "rb" && p !== "bt") { try { p = localStorage.getItem("gsps-palette"); } catch (e) {} }
+    document.documentElement.dataset.palette = (p === "rb") ? "rb" : "bt";
+    // Light or dark background: light unless the reader chose dark (browser settings are ignored).
+    // Embedded charts follow only their link (?theme=dark), not the reader's choice on the dashboard.
+    var t = null;
+    try { t = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light" && !/embed\.html$/.test(location.pathname)) { try { t = localStorage.getItem("gsps-theme"); } catch (e) {} }
+    document.documentElement.dataset.theme = (t === "dark") ? "dark" : "light";
+    // Central or local governments (the switch at the top right of each page): from the address, else the reader's
+    // last choice. Kept in the address so that a link to the page shows the same level.
+    var g = null, q = null;
+    try { q = new URLSearchParams(location.search); g = q.get("gov"); } catch (e) {}
+    var embed = /embed\.html$/.test(location.pathname);
+    if (g !== "local" && g !== "central" && !embed) { try { g = localStorage.getItem("gsps-gov"); } catch (e) {} }
+    document.documentElement.dataset.gov = (g === "local") ? "local" : "central";
+    try {
+      if (q && !embed) {
+        if (g === "local" && q.get("gov") !== "local") { q.set("gov", "local"); history.replaceState(null, "", location.pathname + "?" + q + location.hash); }
+        if (g !== "local" && q.has("gov")) { q.delete("gov"); history.replaceState(null, "", location.pathname + (String(q) ? "?" + q : "") + location.hash); }
+        localStorage.setItem("gsps-gov", g === "local" ? "local" : "central");
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="module" src="assets/js/shell.js"></script>

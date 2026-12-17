@@ -1,0 +1,93 @@
+[
+  {
+    "objectID": "questions.html",
+    "href": "questions.html",
+    "title": "Questions",
+    "section": "",
+    "text": "Questions\n    Search every question in the data, in every country. Results show the share of all respondents giving the positive answer.\n  \n  \n    Search\n    Region\n    Country\n     Only questions comparable across countries\n  \n  \n    \n    \n    Show more"
+  },
+  {
+    "objectID": "institutions.html",
+    "href": "institutions.html",
+    "title": "Institutions",
+    "section": "",
+    "text": "Institutions\n    Results often differ more between ministries and agencies of the same government than between countries. Each dot is one institution.\n  \n\n  \n\n  \n    Region\n    Country\n    Questions\n    \n      Find an institution\n      Clear\n      \n    \n  \n\n  \n    Question\n    \n      Find an institution\n      Clear"
+  },
+  {
+    "objectID": "embed.html",
+    "href": "embed.html",
+    "title": "Chart",
+    "section": "",
+    "text": "Source: Global Survey of Public ServantsOpen the full view"
+  },
+  {
+    "objectID": "compare.html",
+    "href": "compare.html",
+    "title": "Compare countries",
+    "section": "",
+    "text": "Compare countries\n    Questions asked in a comparable way in several countries. Pick one to see where each country stands, compare it with facts about the countries, or see which countries have a survey at all.\n  \n\n  \n    Region\n    Question\n    Compare it with\n    Second question (vertical axis)\n    Country indicator (horizontal axis)\n    Place the countries by\n    Scale Log scale\n    Group of public servants\n    Show\n    Group countries by\n    Highlight a country\n  \n\n  \n    \n    \n      \n        \n        \n      \n      \n    \n    \n      Grey out\n       One row per region\n      Show on a map\n      +−Reset\n    \n    \n    \n    \n    \n    \n    \n  \n\n  \n    How each country asked it"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "The Global Survey of Public Servants (GSPS) is an international research initiative to better understand how public services work and to help governments manage public servants. It runs surveys of civil servants in national governments and brings together comparable surveys that governments run themselves. The consortium is made up of the World Bank, Stanford University, the University of Nottingham and the Blavatnik School of Government at the University of Oxford.\nMore about the survey, the core questionnaire and how to run it: globalsurveyofpublicservants.org.\n\n\n\nShares. Every result is the share of public servants giving the positive answers to a question: “yes” for yes/no questions, and the top half of the scale (for example “agree” and “strongly agree”) for scales. The exact answers counted are given under each question.\nWeights. Shares are weighted where the survey provides weights.\nConfidence intervals. The 95% confidence intervals in the tooltips show the margin of error. Where they overlap, a difference between two groups or countries may not be real.\nSmall groups. Results for a group of fewer than 10 respondents are not reported, to protect anonymity.\nComparable questions. Countries ask questions in their own words. Questions that are close enough to compare are grouped under one label (for example “Job satisfaction”); the Compare countries page shows each country’s wording. Comparisons still need care: surveys were run in different years, online or in person, and with different scales.\nInstitutions. Each institution is shown under its name where the government agreed to publish it, and otherwise under a number.\n\n\n\n\n\nLoading…\n\n\n\n\n\nOne row per country in this version of the data. Hover over a flag for the survey; click a column heading to sort.\n\n\n\n\n\n\nFukuyama, F. ⓡ Rogger, D. ⓡ Hasnain, Z. ⓡ Bersch, K. ⓡ Mistree, D. ⓡ Schuster, C. ⓡ Mikkelsen, K. ⓡ Kay, K. ⓡ Meyer-Sahling, J. (2021) Global Survey of Public Servants Indicators. Available at www.globalsurveyofpublicservants.org.\nSchuster, C., Mikkelsen, K. S., Rogger, D., Fukuyama, F., Hasnain, Z., Mistree, D., Meyer-Sahling, J., Bersch, K., & Kay, K. (2023). The Global Survey of Public Servants: Evidence from 1,300,000 Public Servants in 1,300 Government Institutions in 23 Countries. Public Administration Review.\n\n\n\n  \n    \n    \n      \n      GSPS aggregated dataset\n    \n    \n    One row per question, country and group of public servants (all respondents, women, men, age groups, institutions…), with the share giving the positive answers and its 95% confidence interval.\n  \n  \n    \n    What the numbers mean\n    This version of the data\n    Countries and surveys\n    Please cite as"
+  },
+  {
+    "objectID": "about.html#numbers",
+    "href": "about.html#numbers",
+    "title": "About",
+    "section": "",
+    "text": "Shares. Every result is the share of public servants giving the positive answers to a question: “yes” for yes/no questions, and the top half of the scale (for example “agree” and “strongly agree”) for scales. The exact answers counted are given under each question.\nWeights. Shares are weighted where the survey provides weights.\nConfidence intervals. The 95% confidence intervals in the tooltips show the margin of error. Where they overlap, a difference between two groups or countries may not be real.\nSmall groups. Results for a group of fewer than 10 respondents are not reported, to protect anonymity.\nComparable questions. Countries ask questions in their own words. Questions that are close enough to compare are grouped under one label (for example “Job satisfaction”); the Compare countries page shows each country’s wording. Comparisons still need care: surveys were run in different years, online or in person, and with different scales.\nInstitutions. Each institution is shown under its name where the government agreed to publish it, and otherwise under a number."
+  },
+  {
+    "objectID": "about.html#data",
+    "href": "about.html#data",
+    "title": "About",
+    "section": "",
+    "text": "Loading…"
+  },
+  {
+    "objectID": "about.html#countries",
+    "href": "about.html#countries",
+    "title": "About",
+    "section": "",
+    "text": "One row per country in this version of the data. Hover over a flag for the survey; click a column heading to sort."
+  },
+  {
+    "objectID": "about.html#cite",
+    "href": "about.html#cite",
+    "title": "About",
+    "section": "",
+    "text": "Fukuyama, F. ⓡ Rogger, D. ⓡ Hasnain, Z. ⓡ Bersch, K. ⓡ Mistree, D. ⓡ Schuster, C. ⓡ Mikkelsen, K. ⓡ Kay, K. ⓡ Meyer-Sahling, J. (2021) Global Survey of Public Servants Indicators. Available at www.globalsurveyofpublicservants.org.\nSchuster, C., Mikkelsen, K. S., Rogger, D., Fukuyama, F., Hasnain, Z., Mistree, D., Meyer-Sahling, J., Bersch, K., & Kay, K. (2023). The Global Survey of Public Servants: Evidence from 1,300,000 Public Servants in 1,300 Government Institutions in 23 Countries. Public Administration Review."
+  },
+  {
+    "objectID": "ask.html",
+    "href": "ask.html",
+    "title": "Ask the data",
+    "section": "",
+    "text": "Ask the data\n    Type a question about countries, groups of public servants or institutions. Answers come straight from the survey data, with a chart and a link to the full view.\n  \n  \n  \n  \n    \n    Ask\n  \n  This works out the answer from the words you use: it knows the comparable questions, the countries, and groups such as women and men, age, tenure, managers and institutions. It doesn't guess numbers. Questions asked in one country only can be found on the Questions page."
+  },
+  {
+    "objectID": "country.html",
+    "href": "country.html",
+    "title": "Country results",
+    "section": "",
+    "text": "Country results\n    Every question in a country's survey, with the answers of each group of public servants, its institutions and regions, and how the country compares with the others.\n  \n\n  \n    Region\n    Country\n    Topic\n    Question\n  \n\n  \n    \n      \n      \n    \n    \n  \n\n  \n    \n      \n        \n        \n      \n      \n    \n    \n    \n  \n\n  \n    \n      \n        Over time\n        \n      \n      \n    \n    \n      Add a question (up to 5)\n       Show the other countries that asked the same question\n    \n    \n    \n    \n  \n\n  \n    \n      \n        Where the groups differ most\n        \n      \n      \n    \n    \n    \n    \n  \n\n  \n    \n      \n        Institutions\n        \n      \n    \n    \n    \n    \n  \n\n  \n    \n      \n        By region\n        \n      \n    \n    \n    \n      \n      \n    \n  \n\n  \n    \n      \n        Compared with other countries"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Global Survey of Public Servants",
+    "section": "",
+    "text": "Global Survey of Public Servants\n      Concept renderingNOT TO SHARE\n    \n    What public servants in governments around the world say about their pay, their managers and their work.\n    \n      \n        Current dataset\n        *Other civil service-wide surveys (TEST)\n      \n      Go to a country\n    \n  \n\n\n\n  \n    \n      \n        Civil service-wide surveys around the world Test\n        \n      \n      \n         Show flags\n        +−Reset\n      \n    \n    \n    \n    \n  \n\n\n\n  \n    \n    \n  \n  \n\n\n\n  \n    Did you know?PreviousNext\n    \n  \n\n  Explore the data\n  \n    Compare countriesWhere each country stands on the questions asked in several of them, by region or income group.\n    Country resultsA summary of one country, then every question for women and men, age groups, managers, institutions and regions.\n    InstitutionsHow ministries and agencies of the same government compare, and how one institution fares across questions.\n    QuestionsSearch all 3,600 questions by word, topic or country.\n    Ask the dataType a question such as “Where are public servants most satisfied with their pay?”.\n  \n\n  \n    The Global Survey of Public Servants is run by the World Bank, Stanford University, the University of Nottingham and the Blavatnik School of Government at the University of Oxford. About the survey and the data"
+  },
+  {
+    "objectID": "profile.html",
+    "href": "profile.html",
+    "title": "Country results",
+    "section": "",
+    "text": "Country profiles are now part of Country results."
+  }
+]
