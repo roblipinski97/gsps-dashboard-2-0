@@ -1,7 +1,7 @@
 // One chart, without the site around it, for embedding in other pages (iframe).
 import { d3, loadMeta, loadHarmonised, loadWording, loadCountry, loadWorld, getJSON, params, pal, legendRamp, pageUrl, showError, esc, flagImg, cleanQuestion, instInfo, staffNoun } from "../core.js";
 import { drawColumns, drawRanked, drawMatrix, drawGroupGaps, drawScatter, drawIndicatorScatter, groupView } from "../charts/crossCountry.js";
-import { drawCoverage } from "../charts/coverage.js";
+import { drawCoverage, drawCoverageScatter } from "../charts/coverage.js";
 import { drawSurveyMap } from "../charts/surveyMap.js";
 import { drawGlyphGrid, GROUPS, GROUP_LABEL } from "../charts/countryCharts.js";
 import { drawSwarmRows, drawTileSegments, tileSegmentsAcross } from "../charts/institutions.js";
@@ -18,7 +18,7 @@ try {
     const [H, wording] = await Promise.all([loadHarmonised(), loadWording()]);
     const h = meta.hById.get(+p.get("h")) || meta.harmonised[0], mode = p.get("mode") || "columns";
     open("compare.html", { h: h.id, by: p.get("by"), hl: p.get("hl"), view: mode === "ranked" ? null : mode, hc: p.get("hc"), hh: p.get("hh"), ro: p.get("ro"), co: p.get("co"), g: p.get("g"), rel: p.get("rel"), h2: p.get("h2"),
-      sc: p.get("sc"), ind: p.get("ind"), cx: p.get("cx"), cg: p.get("cg"), cs: p.get("cs"), cm: p.get("cm"), log: p.get("log"), reg: p.get("reg") });
+      sc: p.get("sc"), ind: p.get("ind"), cx: p.get("cx"), cy: p.get("cy"), cg: p.get("cg"), cs: p.get("cs"), cm: p.get("cm"), log: p.get("log"), log2: p.get("log2"), reg: p.get("reg") });
     const reg = p.get("reg") || "";
     const world = (mode === "coverage" || p.get("sc") === "ind") ? await loadWorld() : null;
     const logOf = code => (p.get("log") === "1" ? true : p.get("log") === "0" ? false : !!(world.indById.get(code) || {}).log);
@@ -30,7 +30,16 @@ try {
         $("title").textContent = "Which countries have a survey of their public servants" + (reg ? ` in ${reg}` : "");
         $("legend").innerHTML = "";
         if (p.get("cm") === "1") { await drawSurveyMap($("chart"), { meta, surveys, focus: reg ? countries.map(c => c.iso3) : null, maxH: 560 }); return; }
-        $("subtitle").textContent = `Countries placed by ${ind.label}. Large flags: in the GSPS; orange ring: another survey known; faint: no survey known.`;
+        const ind2 = p.get("cy") ? world.indById.get(p.get("cy")) : null;
+        const key = "Large flags with a dark ring: in the GSPS; smaller flags with a red ring: another survey known; faint: no survey known.";
+        if (ind2) {
+          const log2 = p.get("log2") === "1" ? true : p.get("log2") === "0" ? false : !!ind2.log;
+          $("subtitle").textContent = `Countries placed by ${ind.label} (across) and ${ind2.label} (up). ${key}`;
+          drawCoverageScatter($("chart"), { countries, ind, ind2, log: logOf(ind.code), log2, grey: p.get("cg") || "", split: p.get("cs") === "1", meta, surveys, highlight: p.get("hl"),
+            onPick: c => window.open(pageUrl("country.html", { c: c.iso3 }), "_blank") });
+          return;
+        }
+        $("subtitle").textContent = `Countries placed by ${ind.label}. ${key}`;
         drawCoverage($("chart"), { countries, ind, log: logOf(ind.code), grey: p.get("cg") || "", split: p.get("cs") === "1", meta, surveys, highlight: p.get("hl"),
           onPick: c => window.open(pageUrl("country.html", { c: c.iso3 }), "_blank") });
         return;
@@ -85,7 +94,7 @@ try {
     open("country.html", { c: data.country.iso3, q: q.var });
     $("title").innerHTML = `${flagImg(data.country, 22)} ${esc(data.country.name)}: ${esc(q.indicator)}`;
     $("subtitle").textContent = cleanQuestion(q.text).text;
-    draw = () => { drawGlyphGrid($("chart"), q); };
+    draw = () => { drawGlyphGrid($("chart"), q, { country: data.country }); };
   } else if (view === "institutions") {
     const tiles = p.get("plot") === "tiles";
     if (p.get("mode") === "across" && tiles) {

@@ -70,9 +70,10 @@ const STEPS = {
     { sel: "#chart svg .crow", title: "Rearrange it", text: "Drag a country or a question to move it, or use × to hide it. Hidden ones wait in the lists under the grid; Restore default puts everything back." },
     { sel: "#tools", title: "Share it as you arranged it", text: "The link and the embed code keep your order and the hidden rows and columns." }],
   "compare:coverage:flags": [
-    { sel: "#cov-x-field", title: "Every country in the world", text: "All countries, placed along this indicator: GDP per capita to start with, or population, governance and the other country indicators." },
-    { sel: "#chart", title: "Who has a survey", text: "Large flags: countries in the GSPS. Smaller flags with an orange ring: a civil service-wide survey is known but not in the GSPS. The smallest, faint flags: no survey known. Hover over a flag for its survey." },
-    { sel: "#cov-tools", title: "Look at the gaps", text: "Grey out the countries outside the GSPS, or those with no survey at all; split the countries into one row per region; or switch to a map." }],
+    { sel: "#cov-x-field", title: "Every country in the world", text: "All countries (the UN member states and Kosovo), placed along this indicator: GDP per capita to start with, or population, governance and the other country indicators." },
+    { sel: "#cov-y-field", title: "Two indicators at once", text: "Pick a second indicator to turn the flags into a scatter plot; choose “Nothing” to go back to one line of flags." },
+    { sel: "#chart", title: "Who has a survey", text: "Large flags with a thin dark ring: countries in the GSPS. Smaller flags with a red ring: a civil service-wide survey is known but not in the GSPS. The smallest, faint flags: no survey known. Hover over a flag for its survey and how strong the evidence of it is." },
+    { sel: "#cov-tools", title: "Look at the gaps", text: "Grey out the countries outside the GSPS, or those with no survey at all; split the countries by region (one row, or one small plot, each); or switch to a map." }],
   "compare:coverage:map": [
     { sel: "#chart", title: "The same on a map", text: "Countries coloured by their survey: in the GSPS (run by the GSPS consortium or by the national government), another survey known, or none. Scroll or use the buttons to zoom; hover for the survey." },
     { sel: ".f-region", title: "Zoom to a region", text: "Choosing a region zooms the map to it." },

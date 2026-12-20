@@ -1,27 +1,15 @@
 // Charts for one country: person-icon panels by group, gaps across questions, institutions, regional map,
 // and the country's position among the others on the comparable questions.
 import { d3, pal, rankColor, withTip, pct, pts, ciText, esc, catColor, getJSON, feature, legendRamp, svgFlag, flagImg, ordinalN, isLocal } from "../core.js";
+import { FIGURES, crowd, sexOf } from "./bureaucrats.js";
 export { feature };
 
 /* --------------------------------------------------------- person icons */
-// A small bust; three hair variants so a block of icons reads as a crowd, not a pattern.
-const HEAD = "M8,1.6 a3.9,3.9 0 1,0 0.01,0 z";
-const BODY = "M1.6,18 C1.6,12.6 4.4,10.4 8,10.4 C11.6,10.4 14.4,12.6 14.4,18 Z";
-const HAIR = [
-  "",
-  "M4.3,4.4 C4.6,1.4 11.4,1.4 11.7,4.4 C10.4,3.2 8.6,2.9 7.2,3.6 C6.2,4 5.1,4.1 4.3,4.4 Z",          // short
-  "M3.9,6.2 C3.4,0.6 12.6,0.6 12.1,6.2 L12.6,9.6 C11.6,9.2 11.6,7.4 11.6,5.6 C10,4.4 6,4.4 4.4,5.6 C4.4,7.4 4.4,9.2 3.4,9.6 Z", // long
-  "M8,-1.2 a1.9,1.9 0 1,0 0.01,0 z M4.4,4 C4.8,1.6 11.2,1.6 11.6,4 C10,3 6,3 4.4,4 Z"                 // bun
-];
-const variant = i => [0, 1, 2, 1, 3, 0, 2, 1, 3, 2, 0, 1, 3, 2, 1, 0, 2, 3, 1, 2][i % 20];
-
-// line: an outline (head and body), so that empty figures stand out from the page
-function person(g, i, fill, hairFill, line) {
-  const out = sel => (line ? sel.attr("stroke", line).attr("stroke-width", 0.8).attr("vector-effect", "non-scaling-stroke") : sel);
-  out(g.append("path").attr("d", BODY).attr("fill", fill));
-  out(g.append("path").attr("d", HEAD).attr("fill", fill));
-  const v = HAIR[variant(i)];
-  if (v) g.append("path").attr("d", v).attr("fill", hairFill);
+// Public servants at their desks (bureaucrats.js): one figure per person, in a mix that suits the country.
+// line: an outline, so that empty figures stand out from the page
+function person(g, key, fill, line) {
+  const p = g.append("path").attr("d", FIGURES[key] || FIGURES.orig).attr("fill", fill).attr("fill-rule", "evenodd");
+  if (line) p.attr("stroke", line).attr("stroke-width", 0.5).attr("vector-effect", "non-scaling-stroke");
 }
 
 // Groups in the order they are shown; age and tenure (several bands each) go in their own row at the bottom.
@@ -34,13 +22,13 @@ export const GROUP_LABEL = { "Capital city location": "Capital or province", Man
 // filled from the bottom to the share answering positively (each person = 100/n %). Each category has the
 // colour of its place in the group (the first category of every group the same colour, and so on);
 // all respondents are grey.
-export function drawGlyphPanel(el, { group, rows, all, showAll = true, n = 50 }) {
+export function drawGlyphPanel(el, { group, rows, all, showAll = true, n = 50, country = null }) {
   el.innerHTML = "";
   const cats = showAll && all ? [{ ...all, cat: "All respondents", isAll: true }, ...rows] : rows;
   const W = Math.max(140, el.clientWidth);
   const k = cats.length, colW = W / k;
   const cols = 10, nRows = Math.ceil(n / cols);
-  const s = Math.min(0.95, Math.max(0.4, (colW - 14) / (cols * 16 + (cols - 1) * 1.8)));   // icon scale
+  const s = Math.min(1.3, Math.max(0.4, (colW - 14) / (cols * 16 + (cols - 1) * 1.8)));   // icon scale
   const iw = 16 * s, ih = 18 * s, gx = 1.8 * s, gy = 2.2 * s;
   const gridW = cols * iw + (cols - 1) * gx, gridH = nRows * ih + (nRows - 1) * gy;
   const labH = (k === 1 && cats[0].isAll) ? 4 : 30, boxH = 46;
@@ -63,17 +51,18 @@ export function drawGlyphPanel(el, { group, rows, all, showAll = true, n = 50 })
     lines.slice(0, 2).forEach((l, i) => t.append("tspan").attr("x", gridW / 2).attr("dy", i ? 13 : 0).text(l));
 
     const filled = Math.max(0, Math.min(n, c.m * n));
-    const fill = c.isAll ? P.all : catColor(c.pos ?? ci), dark = d3.color(fill).darker(0.9), edge = d3.color(fill).darker(0.6).formatHex();
+    const fill = c.isAll ? P.all : catColor(c.pos ?? ci);
+    const who = crowd(country, n, c.isAll ? "" : sexOf(group, c.cat));
     for (let i = 0; i < n; i++) {
       const row = nRows - 1 - Math.floor(i / cols), col = i % cols;          // fill from the bottom row up
       const g = G.append("g").attr("transform", `translate(${col * (iw + gx)},${labH + row * (ih + gy)}) scale(${s})`);
-      const v = (i * 7 + Math.floor(i / cols) * 3) % 20;
-      person(g, v, "var(--empty)", "var(--empty)", "var(--icon-line)");
+      const v = who[i];
+      person(g, v, "var(--empty)", "var(--icon-line)");
       const f = Math.max(0, Math.min(1, filled - i));
       if (f > 0) {
         const id = `c${uid}-${ci}-${i}`;
-        if (f < 1) g.append("clipPath").attr("id", id).append("rect").attr("x", 0).attr("y", -2).attr("width", 16 * f).attr("height", 22);
-        person(g.append("g").attr("clip-path", f < 1 ? `url(#${id})` : null), v, fill, dark, edge);
+        if (f < 1) g.append("clipPath").attr("id", id).append("rect").attr("x", -1).attr("y", -2).attr("width", 1 + 16 * f).attr("height", 22);
+        person(g.append("g").attr("clip-path", f < 1 ? `url(#${id})` : null), v, fill, null);
       }
     }
     // value box
@@ -101,7 +90,7 @@ export function drawGlyphPanel(el, { group, rows, all, showAll = true, n = 50 })
 
 // All panels for one question: All, gender, education, managers, contract, capital (at most 3 panels a row),
 // then age and tenure in a row of their own. Returns the number of people per block.
-export function drawGlyphGrid(box, q) {
+export function drawGlyphGrid(box, q, { country = null } = {}) {
   box.innerHTML = "";
   box.className = "glyph-rows";
   const top = GROUPS_TOP.filter(g => q.rows.some(r => r.group === g));
@@ -125,7 +114,7 @@ export function drawGlyphGrid(box, q) {
       div.style.minWidth = `min(${Math.min(560, 120 * k + 30)}px, 100%)`;
       div.innerHTML = `<h3>${g === "All" ? "All respondents" : esc(GROUP_LABEL[g] || g)}</h3><div class="chart"></div>`;
       line.appendChild(div);
-      todo.push([div.querySelector(".chart"), g === "All" ? { group: "All", rows: [], all: q.all, showAll: true, n } : { group: g, rows, all: q.all, showAll: false, n }]);
+      todo.push([div.querySelector(".chart"), g === "All" ? { group: "All", rows: [], all: q.all, showAll: true, n, country } : { group: g, rows, all: q.all, showAll: false, n, country }]);
     });
     box.appendChild(line);
   });

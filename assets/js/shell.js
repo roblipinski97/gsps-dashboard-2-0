@@ -1,8 +1,11 @@
 // Adds the light/dark switch, the colour-scheme switch and the guided tour to the navbar on every page, and the
 // central/local governments switch at the top right of the page.
 import { PALETTES, paletteKey, paletteFor, setPalette, themeKey, setTheme, onPalette, GOV, setGov, ROOT } from "./core.js";
+import { mountBackground, motionOn, setMotion } from "./bg.js";
 
 const SUN = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const PAUSE = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>`;
+const PLAY = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.8v14.4L19 12Z" fill="currentColor"/></svg>`;
 const MOON = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.4 14.7A8.6 8.6 0 0 1 9.3 3.6a8.6 8.6 0 1 0 11.1 11.1Z" fill="currentColor"/></svg>`;
 
 function swapLogo() {
@@ -46,6 +49,19 @@ function mount() {
   tb.innerHTML = `<span class="q" aria-hidden="true">?</span><span class="lbl">Tour</span>`;
   tb.addEventListener("click", () => import("./tour.js").then(m => m.startTour(tb)).catch(e => console.error(e)));
   box.prepend(tb);
+  // the moving background (bg.js): a button to pause it or play it again
+  const mb = document.createElement("button");
+  mb.type = "button"; mb.className = "motion-btn";
+  const setMb = () => {
+    const on = motionOn();
+    mb.innerHTML = on ? PAUSE : PLAY;
+    mb.title = on ? "Pause the moving background" : "Play the moving background";
+    mb.setAttribute("aria-label", mb.title);
+    mb.setAttribute("aria-pressed", String(!on));
+  };
+  setMb();
+  mb.addEventListener("click", () => { setMotion(!motionOn()); setMb(); });
+  box.querySelector(".theme-switch").after(mb);
   nav.appendChild(box);
   swapLogo();
   import("./tour.js").then(m => m.watchTour(tb)).catch(() => {});
@@ -68,7 +84,8 @@ function mountGov() {
   host.classList.add("has-gov");
   host.prepend(el);
 }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+function mountAll() { mount(); mountBackground(); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountAll); else mountAll();
 
 // Printing (e.g. a country's results) always uses the light background
 let printedDark = false;

@@ -4,6 +4,7 @@
 import { d3, loadMeta, loadCountry, loadHarmonised, getJSON, params, setParams, fillSelect, countryMenu, regionMenu, segmented, tabs, shareButton,
   pageUrl, showError, flagUrl, esc, num, pct, ciText, cleanQuestion, onPalette, plural, ordinalN, instInfo, instLabel, legendRamp, pal, isLocal } from "../core.js";
 import { drawGlyphGrid, drawGaps, drawRegionMap, drawInstBars, drawStanding, drawTrend, GROUPS, GROUP_LABEL } from "../charts/countryCharts.js";
+import { drawGlobe } from "../charts/globe.js";
 
 const $ = id => document.getElementById(id);
 const ALL_TOPICS = "__all";
@@ -131,7 +132,8 @@ try {
     const years = panel ? panel.waves.map(w => w.year).sort((a, b) => b - a) : null;
     const yearHtml = years ? `<select class="year-pick" id="year-pick" aria-label="Survey year: pick a wave">${years.map(y => `<option value="${y}"${y === f.year ? " selected" : ""}>${y}${y === c.year ? " (in the GSPS)" : ""}</option>`).join("")}</select>` : f.year;
     $("head").innerHTML = `${flagUrl(c) ? `<img class="big-flag" src="${flagUrl(c)}" alt="">` : ""}
-      <div><div class="print-only note" style="margin:0">${esc(c.name)}</div><h2 class="survey-name">${esc(name)}</h2>${orig ? `<div class="survey-orig">(${esc(orig)})</div>` : ""}
+      <div class="head-text"><div class="print-only note" style="margin:0">${esc(c.name)}</div>
+      <div class="title-row"><h2 class="survey-name">${esc(name)}</h2><div class="panel-tools head-links no-print" id="links"></div></div>${orig ? `<div class="survey-orig">(${esc(orig)})</div>` : ""}
       <dl class="facts" style="margin-top:8px">
         <div><dt>Survey year${years ? ` <span class="year-note">· ${years.length} waves</span>` : ""}</dt><dd>${yearHtml}</dd></div>
         <div><dt>How it was run</dt><dd>${esc(f.mode || "–")}</dd></div>
@@ -155,7 +157,24 @@ try {
     $("lead").innerHTML = `${f.respondents ? num(f.respondents) : "The"} ${isLocal ? "local government employees" : "public servants"} in ${esc(c.name)} answered ${num(f.questions)} questions in ${f.year}.
       ${groups.length ? `Results are broken down by ${groups.join(", ")}` : "Results are available for all respondents only"}${instN ? `, and for ${plural(instN, "institution")}` : ""}.
       ${data.year ? `This is the ${f.year} wave of the survey; the comparisons with other countries use its ${c.year} wave, the one in the GSPS.` : lines.length ? `On ${plural(lines.length, "question")} that can be compared with other countries, ${esc(c.name)} is above the middle country on ${above}.` : "None of its questions can yet be compared directly with other countries."}`;
+    drawCountryGlobe();
   }
+
+  // the country on a globe, on the right of the box: as tall as the text beside it (from 170 to 340 pixels)
+  let globeFor = null;
+  function drawCountryGlobe(force = false) {
+    const box = $("globe"), main = $("profile-main");
+    if (!box || getComputedStyle(box).display === "none") return;
+    const narrow = window.matchMedia("(max-width: 760px)").matches;
+    const size = Math.round(narrow ? Math.min(220, box.clientWidth) : Math.max(170, Math.min(340, main.offsetHeight)));
+    // redrawn for another country, or when the box changed size clearly (not for a few pixels, so the globe
+    // and the text beside it can't keep resizing each other)
+    if (!force && globeFor && globeFor.iso === data.country.iso3 && Math.abs(globeFor.size - size) < 16) return;
+    globeFor = { iso: data.country.iso3, size };
+    box.style.width = narrow ? "" : size + "px";
+    drawGlobe(box, data.country.iso3, { size, label: `${data.country.name} on a globe` }).catch(e => console.error(e));
+  }
+  new ResizeObserver(() => { if (data) drawCountryGlobe(); }).observe($("profile-main"));
 
   function drawQuestion() {
     setParams({ c: state.c, q: state.q, h: null, topic: null, ind: null, gap: state.gap === "Gender" ? null : state.gap, scope: state.scope === "topic" ? null : state.scope,
@@ -164,7 +183,7 @@ try {
     $("qtext").innerHTML = `${esc(cq.text)}<small>${esc(q.indicator)}${cq.note ? ` · ${esc(cq.note)}` : q.scale ? ` · scale ${esc(q.scale)}` : ""}</small>`;
     const hItem = q.h != null ? meta.hById.get(q.h) : null;
     $("qlinks").innerHTML = hItem ? `Comparable across countries: <a href="${pageUrl("compare.html", { h: q.h, hl: state.c })}">see ${esc(hItem.label)} in all ${hItem.n} countries</a>` : "Asked in this country only, or in a way that can't be compared directly with other countries.";
-    const n = drawGlyphGrid($("glyphs"), q);
+    const n = drawGlyphGrid($("glyphs"), q, { country: data.country });
     $("glyph-note").textContent = `Each figure stands for ${100 / n}% of the public servants in that group, so a block of ${n} is everyone. The box under it gives the exact share and how far it is from all respondents. Hover for 95% confidence intervals. Groups smaller than 10 people are not reported.`;
     drawInstPanel(q);
     drawRegions(q);
@@ -305,6 +324,6 @@ try {
   const redraw = () => { if (data) { drawQuestion(); drawGapPanel(); } };
   let lastW = 0;
   new ResizeObserver(() => { const w = $("glyphs").clientWidth; if (Math.abs(w - lastW) > 30) { lastW = w; redraw(); } }).observe($("glyphs"));
-  onPalette(redraw);
+  onPalette(() => { redraw(); if (data) drawCountryGlobe(true); });
   await loadAndDraw();
 } catch (err) { showError($("glyphs"), err); }

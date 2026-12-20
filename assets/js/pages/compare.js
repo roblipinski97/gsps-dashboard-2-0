@@ -1,7 +1,7 @@
 import { d3, loadMeta, loadHarmonised, loadWording, loadWorld, getJSON, params, setParams, fillSelect, segmented, tabs, pal, legendRamp,
   responsive, shareButton, pageUrl, showError, flagImg, plural, esc, countryMenu, regionMenu, isLocal, fmtInd, yearsText, runLegend, num, onPalette, staffNoun } from "../core.js";
 import { drawColumns, drawRanked, drawMatrix, drawGroupGaps, drawScatter, drawIndicatorScatter, groupView, wordingList } from "../charts/crossCountry.js";
-import { drawCoverage, COV_ORANGE } from "../charts/coverage.js";
+import { drawCoverage, drawCoverageScatter } from "../charts/coverage.js";
 import { drawSurveyMap } from "../charts/surveyMap.js";
 import { GROUPS, GROUP_LABEL } from "../charts/countryCharts.js";
 
@@ -46,12 +46,15 @@ try {
     ind: inds.some(i => i.code === p.get("ind")) ? p.get("ind") : (inds.find(i => i.code === "GOV_WGI_GE.SC") || inds[0] || {}).code,
     log: p.get("log") === "1" ? true : p.get("log") === "0" ? false : null,     // null: the indicator's own default
     cx: inds.some(i => i.code === p.get("cx")) ? p.get("cx") : (inds.find(i => i.code === "NY.GDP.PCAP.CD") || inds[0] || {}).code,
+    cy: inds.some(i => i.code === p.get("cy")) ? p.get("cy") : "",              // second indicator (vertical axis): none to start with
+    log2: p.get("log2") === "1" ? true : p.get("log2") === "0" ? false : null,
     cg: ["notgsps", "none"].includes(p.get("cg")) ? p.get("cg") : "",
     cs: p.get("cs") === "1",
     cm: p.get("cm") === "1"
   };
   const inReg = c => !state.reg || c.region === state.reg;
   const logOn = code => (state.log == null ? !!(world.indById.get(code) || {}).log : state.log);
+  const log2On = code => (state.log2 == null ? !!(world.indById.get(code) || {}).log : state.log2);
 
   // controls
   const itemSel = $("item");
@@ -91,7 +94,11 @@ try {
   $("ind").addEventListener("change", () => { state.ind = $("ind").value; state.log = null; draw(); });
   fillSelect($("cov-x"), indOptions, state.cx);
   $("cov-x").addEventListener("change", () => { state.cx = $("cov-x").value; state.log = null; draw(); });
+  // the second indicator: empty to start with (flags along one line); picking "Nothing" again goes back to that
+  fillSelect($("cov-y"), [{ value: "", label: "Nothing: flags along one line" }, ...indOptions], state.cy);
+  $("cov-y").addEventListener("change", () => { state.cy = $("cov-y").value; state.log2 = null; draw(); });
   $("log").addEventListener("change", () => { state.log = $("log").checked; draw(); });
+  $("log2").addEventListener("change", () => { state.log2 = $("log2").checked; draw(); });
   // coverage
   segmented($("cov-grey"), [{ value: "", label: "Nothing" }, { value: "notgsps", label: "Not in the GSPS" }, { value: "none", label: "No survey at all" }], state.cg,
     v => { state.cg = v; draw(); });
@@ -122,12 +129,14 @@ try {
     ind: state.view === "scatter" && state.sc === "ind" ? state.ind : null,
     cx: state.view === "coverage" ? state.cx : null, cg: state.view === "coverage" ? state.cg || null : null,
     cs: state.view === "coverage" && state.cs ? 1 : null, cm: state.view === "coverage" && state.cm ? 1 : null,
+    cy: state.view === "coverage" && state.cy ? state.cy : null,
+    log2: state.view === "coverage" && state.cy && state.log2 != null ? (state.log2 ? 1 : 0) : null,
     log: state.log == null ? null : state.log ? 1 : 0, reg: state.reg || null
   });
   shareButton($("tools"), () => ({
     title: "GSPS: " + (state.view === "coverage" ? "coverage" : meta.hById.get(state.h).label), view: "compare",
     query: { h: state.h, by: state.by, hl: state.hl, mode: state.view, ...layoutQuery(), ...viewQuery() },
-    height: state.view === "matrix" ? 1000 : state.view === "coverage" && state.cs ? 1100 : 660,
+    height: state.view === "matrix" ? 1000 : state.view === "coverage" && state.cs ? 1100 : state.view === "coverage" && state.cy ? 760 : 660,
     svg: () => $("chart").querySelector("svg"), filename: "gsps-" + (state.view === "coverage" ? "coverage" : meta.hById.get(state.h).short.replace(/\W+/g, "-").toLowerCase())
   }));
 
@@ -178,10 +187,15 @@ try {
     $("item2-field").hidden = !(sc && state.sc === "items");
     $("ind-field").hidden = !(sc && state.sc === "ind");
     $("cov-x-field").hidden = v !== "coverage";
+    $("cov-y-field").hidden = !(v === "coverage" && !state.cm);
+    $("log2-wrap").hidden = !(v === "coverage" && !state.cm && state.cy);
+    $("log-label").textContent = v === "coverage" && !state.cm && state.cy ? "Log scale, horizontal" : "Log scale";
+    $("cov-x-label").textContent = v === "coverage" && !state.cm && state.cy ? "Place the countries by (horizontal axis)" : "Place the countries by";
     $("log-field").hidden = !((sc && state.sc === "ind") || (v === "coverage" && !state.cm));
     $("cov-tools").hidden = v !== "coverage";
     $("cov-zoom").hidden = !(v === "coverage" && state.cm);
     $("cov-split").closest("label").hidden = state.cm;
+    $("cov-split").nextElementSibling.textContent = state.cy ? "One plot per region" : "One row per region";
     $("cov-grey").closest(".grp").hidden = state.cm;
     $("cov-map-on").setAttribute("aria-pressed", state.cm);
     $("cov-map-on").textContent = state.cm ? "Show flags along an indicator" : "Show on a map";
@@ -311,9 +325,24 @@ try {
     covMap = null;
     const log = logOn(ind.code);
     $("log").checked = log;
-    $("legend").innerHTML = `<span class="key"><span class="sw gsps"></span>In the GSPS (${nIn})</span><span class="key"><span class="sw other"></span>Another survey known (${nOther})</span><span class="key"><span class="sw none"></span>No survey known (${nNone})</span>`;
+    const sw = (cls, label, n) => `<span class="key"><span class="sw ${cls}"></span>${label} (${n})</span>`;
+    $("legend").innerHTML = sw("gsps", "In the GSPS", nIn) + (n.get("pending") ? sw("pending", "Being added to the GSPS", n.get("pending")) : "") +
+      sw("other", "Another survey known", n.get("other") || 0) + sw("none", "No survey known", nNone);
+    const src = "Surveys outside the GSPS come from the GSPS team's search of public sources (2026) and may be incomplete; hover over a flag for how strong the evidence of a survey is. Only countries are shown: the UN member states and Kosovo. Regions and income groups: World Bank classification.";
+    const ind2 = state.cy ? world.indById.get(state.cy) : null;
+    if (ind2) {
+      const log2 = log2On(ind2.code);
+      $("log2").checked = log2;
+      $("subtitle").innerHTML = `${plural(countries.length, "country", "countries")}${regionWords()}: <strong>${nIn}</strong> in the GSPS, <strong>${nOther}</strong> with another civil service-wide survey known to the GSPS team, and <strong>${nNone}</strong> with no survey known.` +
+        ` Countries placed by ${esc(lcFirst(ind.short))} (across) and ${esc(lcFirst(ind2.short))} (up)${state.cs ? ", one plot per region on the same scales" : ""}. Hover over a flag for its survey; click a GSPS country to open it.`;
+      const res = drawCoverageScatter(el, { countries, ind, ind2, log, log2, grey: state.cg, split: state.cs, meta, surveys, highlight: state.hl, onPick: goCountry });
+      const miss = res ? res.without : 0;
+      $("note").textContent = `${miss ? `${miss} ${miss === 1 ? "country has" : "countries have"} no value of one of the two indicators and ${miss === 1 ? "is" : "are"} not shown. ` : ""}Flags are nudged slightly where they would overlap. ` + src;
+      $("ind-caption").innerHTML = indCaption(ind, countries.map(c => c.iso3)) + "<br>" + indCaption(ind2, countries.map(c => c.iso3));
+      return;
+    }
     const res = drawCoverage(el, { countries, ind, log, grey: state.cg, split: state.cs, meta, surveys, highlight: state.hl, onPick: goCountry });
-    $("note").textContent = `${res ? `${res.without} ${res.without === 1 ? "country has" : "countries have"} no value of this indicator and ${res.without === 1 ? "sits" : "sit"} on the right, under “no data”. ` : ""}Surveys outside the GSPS come from the GSPS team's search of public sources (2026) and may be incomplete. Regions and income groups: World Bank classification.`;
+    $("note").textContent = `${res ? `${res.without} ${res.without === 1 ? "country has" : "countries have"} no value of this indicator and ${res.without === 1 ? "sits" : "sit"} on the right, under “no data”. ` : ""}` + src;
     $("ind-caption").innerHTML = indCaption(ind, countries.map(c => c.iso3));
   }
 

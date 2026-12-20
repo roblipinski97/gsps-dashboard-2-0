@@ -462,7 +462,24 @@ body.embed-mode .gsps-page { padding: 12px 14px; max-width: none; }
 .gsps-table .btn-link { margin: 0; font-size: inherit; color: var(--ink); text-align: left; text-decoration-color: var(--line-3); }
 .gsps-table .btn-link:hover { text-decoration-color: var(--ink); }
 #head + .panel-tools, .country-head + .panel-tools { flex-wrap: wrap; justify-content: flex-end; }
-.panel > .profile-lead { margin: 14px 0 0; }
+/* country page: the survey box, with its buttons next to the survey name and the country on a globe on the right */
+.profile-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 28px; align-items: center; }
+.profile-main { min-width: 0; }
+.profile-panel .country-head { align-items: flex-start; flex-wrap: nowrap; }
+.profile-panel .head-text { min-width: 0; flex: 1; }
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.title-row .head-links { flex: none; flex-wrap: wrap; gap: 6px; }
+.title-row .head-links .btn-quiet { padding: 4px 10px; font-size: var(--fs-sm); }
+.profile-globe { display: flex; align-items: center; justify-content: center; min-width: 170px; }
+.profile-globe svg { display: block; overflow: visible; filter: drop-shadow(0 6px 14px rgba(20, 40, 60, .14)); }
+:root[data-theme="dark"] .profile-globe svg { filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .45)); }
+@media (max-width: 760px) {   /* on a phone: a small globe in the top right corner of the box */
+  .profile-panel { grid-template-columns: minmax(0, 1fr); position: relative; }
+  .profile-globe { min-width: 0; position: absolute; top: 10px; right: 10px; width: 92px; height: 92px; }
+  .profile-panel .country-head { padding-right: 96px; }
+  .title-row .head-links { flex: 1 1 100%; }
+}
+.panel > .profile-lead, .profile-main > .profile-lead { margin: 14px 0 0; }
 @media print {
   .glyph-row { break-inside: avoid; }
   #gap-tabs, #gap-scope, .btn-link { display: none !important; }
@@ -529,7 +546,7 @@ table.gsps-table { background-color: transparent !important; }
 .chip.off img { filter: grayscale(1); }
 
 /* ---------------- Hierarchy and rhythm: filters recede, the main chart panel leads */
-.toolbar { background: transparent; border-color: var(--line); padding: 12px 16px; gap: 12px 16px; }
+.toolbar { background: var(--page); border-color: var(--line); padding: 12px 16px; gap: 12px 16px; }   /* the page colour, solid: the moving background stays behind it */
 .toolbar select, .toolbar input[type="search"], .toolbar input[type="text"] { background: var(--panel); }
 .panel { padding: 20px 22px; }
 .panel-main { box-shadow: 0 1px 2px var(--shadow-soft), 0 8px 24px var(--shadow-soft); }
@@ -658,9 +675,30 @@ label.check.off { opacity: .55; cursor: default; }
 .cov-map svg { display: block; cursor: grab; }
 .legend .sw { display: inline-block; width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 2px;
   background: linear-gradient(#3B4A5C 0 33%, #E8ECEF 33% 66%, #1C6E7D 66%); }
-.legend .sw.gsps { box-shadow: 0 0 0 1.5px var(--panel), 0 0 0 2.5px var(--line); }
-.legend .sw.other { box-shadow: 0 0 0 2px #F08C2E; opacity: .85; width: 15px; height: 15px; vertical-align: -3px; }
-.legend .sw.none { opacity: .45; width: 12px; height: 12px; vertical-align: -1px; }
+.legend .sw.gsps { box-shadow: 0 0 0 1.3px var(--cov-gsps); }
+.legend .sw.pending { box-shadow: none; outline: 1.3px dashed var(--cov-gsps); outline-offset: 0; }
+.legend .sw.other { box-shadow: 0 0 0 1.8px var(--cov-other); opacity: .72; width: 14px; height: 14px; vertical-align: -2px; }
+.legend .sw.none { opacity: .42; width: 12px; height: 12px; vertical-align: -1px; }
+/* coverage: rings of the GSPS countries (thin, near-black) and of countries with another survey (red) */
+:root { --cov-gsps: #1B2230; --cov-other: #D7263D; }
+:root[data-theme="dark"] { --cov-gsps: #E6EBF1; --cov-other: #FF5D6C; }
+/* how strong the evidence of a survey is (coverage tooltips): four pips */
+.gsps-tip .tt-ev { color: var(--ink-2); font-size: var(--fs-sm); margin-bottom: 3px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.gsps-tip .tt-ev b { color: var(--ink); }
+.ev-pips { display: inline-flex; gap: 2px; margin-left: 4px; }
+.ev-pips i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink-3); }
+.ev-pips i.on { background: var(--ink-2); border-color: var(--ink-2); }
+.log-checks { display: flex; flex-wrap: wrap; gap: 0 14px; }
 .legend .sq { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .print-only { display: none; }
 @media print { .print-only { display: block !important; } }
+
+
+/* the moving background (bg.js): behind everything, under the panels; the home page's top band lets it show through */
+.gsps-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body { background: var(--page); }
+.hero { background: color-mix(in srgb, var(--panel) 70%, transparent); }
+.motion-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); padding: 0; margin-left: 2px; }
+.motion-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+@media print { .gsps-bg, .motion-btn { display: none !important; } }
